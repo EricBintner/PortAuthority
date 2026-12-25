@@ -1,0 +1,52 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+._*
+
+# Go & Build Outputs
+bin/
+/pa
+/pa.exe
+/port-authority
+dist/
+build/
+out/
+
+# Local Databases & Runtime State
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.sqlite-shm
+*.sqlite-wal
+*.log
+*.pid
+*.sock
+
+# Environment & Local Overrides
+.env
+.env.local
+.env.*.local
+.env.ports
+.port-authority.local.json
+
+# Editors & IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Test Coverage & Temp
+coverage/
+tmp/
+.cache/
+
+# SwiftPM & macOS App Packaging
+macos/.build/
+.swiftpm/
+*.app
+*.dmg

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 190" width="960" height="190" role="img" aria-label="Port Authority">
+  <text x="282" y="82" font-family="'Arial Black', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="48" font-weight="900" letter-spacing="1.8" fill="#0038A8">PORT</text>
+  <text x="282" y="130" font-family="'Arial Black', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="48" font-weight="900" letter-spacing="1.8" fill="#0038A8">AUTHORITY</text>
+  <path d="M 468 64 H 690 V 158 H 286 V 142" fill="none" stroke="#0038A8" stroke-width="8" stroke-linecap="square" stroke-linejoin="miter"/>
+</svg>
