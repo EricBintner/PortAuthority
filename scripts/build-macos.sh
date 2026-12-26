@@ -22,6 +22,7 @@ SKIP_ADHOC_SIGN="${SKIP_ADHOC_SIGN:-0}"
 
 echo "==> Building Go core binary (port-authority)..."
 mkdir -p "$ROOT_DIR/bin" "$DIST_DIR"
+rm -f "$ROOT_DIR/bin/port-authority"
 if [[ "$UNIVERSAL" -eq 1 ]]; then
   CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -ldflags="-s -w" -o "$DIST_DIR/port-authority-arm64" "$ROOT_DIR/cmd/port-authority"
   CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build -ldflags="-s -w" -o "$DIST_DIR/port-authority-amd64" "$ROOT_DIR/cmd/port-authority"

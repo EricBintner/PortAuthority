@@ -14,6 +14,7 @@ Thanks for your interest in contributing. Port Authority is a lightweight localh
 make test       # Run Go test suite with race detector (go test -race ./...)
 make build      # Build CLI binary to bin/port-authority (with bin/pa symlink)
 make mac-app    # Build native macOS bundle to dist/Port Authority.app
+make verify-mac # Run vet, race tests, macOS app build, Sparkle/codesign, and zero-WebKit checks locally
 make windows    # Cross-compile Windows binary to dist/pa.exe
 make clean      # Remove build outputs (bin/, dist/, macos/.build/)
 ```
@@ -41,7 +42,7 @@ docs/                 Design and protocol documentation:
 ## Code & Testing Expectations
 
 - Run `go vet ./...` and `go test -race ./...` before opening a PR.
-- Keep `macos/` **free of WebKit linkage**—the menu-bar app uses native AppKit `NSMenu` over the Unix domain socket. CI verifies `otool -L` contains no `WebKit` reference.
+- Keep `macos/` **free of WebKit linkage**—the menu-bar app uses native AppKit `NSMenu` over the Unix domain socket. Run `make verify-mac` on macOS to verify the bundle builds, Sparkle is embedded, the signature passes strict verification, and `otool -L` contains no `WebKit` reference.
 - Do **not** add HTTP endpoints that mutate agent configuration files or install MCP/hooks. Installer actions must stay CLI-only with dry-run/manifest support.
 - Avoid introducing unnecessary third-party dependencies; keep binaries small and self-contained.
 - Update relevant documentation in `docs/` when changing protocol, storage schema, CLI flags, or security behavior.
