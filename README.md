@@ -13,6 +13,10 @@
 
 Port Authority gives every project and git worktree its own persistent localhost port block so parallel AI coding agents stop colliding on default ports or killing each other's dev servers. It ships as a pure native Swift macOS menu-bar utility (zero `WebKit`) bundling a standalone Go binary (`port-authority`, with optional `pa` shorthand), communicating over a private `0600` Unix domain socket with zero TCP ports open at rest.
 
+<p align="center">
+  <img src="assets/menu-preview.png" alt="Port Authority macOS menu bar showing live project ports, worktree blocks, and drifted port indicators" width="380">
+</p>
+
 ---
 
 ## Why Port Authority
@@ -189,7 +193,7 @@ make windows       # experimental Windows binary (dist/pa.exe)
 ├── internal/            # Broker, discovery, guard, installer, MCP, runner, store, API, web UI
 ├── macos/               # Pure native Swift AppKit NSMenu app (zero WebKit)
 ├── scripts/             # macOS build & notarized release scripts
-├── assets/              # Civic mark & light/dark README banners (SVG)
+├── assets/              # Brand SVGs & README menu bar preview
 ├── docs/                # Architecture, protocol, UI design & roadmap
 └── .github/             # CI workflow, issue & PR templates
 ```
