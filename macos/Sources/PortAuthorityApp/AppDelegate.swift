@@ -1,4 +1,5 @@
 import AppKit
+import Sparkle
 
 private struct CommandResult: Sendable {
     let status: Int32
@@ -98,13 +99,13 @@ private final class ConflictEntry {
 }
 
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
-    private static let fallbackVersion = "0.2.0"
+final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpdaterDelegate {
     private static let menuMinWidth: CGFloat = 356
 
     private var statusItem: NSStatusItem!
     private var mainMenu: NSMenu!
     private let daemon = DaemonManager()
+    private var updaterController: SPUStandardUpdaterController?
     private var lastSnapshot: StateSnapshot?
     private var isOnline = false
     private var isMenuOpen = false
@@ -114,6 +115,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var sigtermSource: DispatchSourceSignal?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        if Bundle.main.bundleURL.pathExtension == "app", isSparkleConfigured {
+            updaterController = SPUStandardUpdaterController(
+                startingUpdater: true,
+                updaterDelegate: self,
+                userDriverDelegate: nil
+            )
+        }
+
         setupMenu()
         setupStatusItem()
         setupSignalHandlers()
@@ -321,6 +330,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         let updateItem = NSMenuItem(title: "Check for Updates…", action: #selector(checkForUpdates), keyEquivalent: "")
         updateItem.target = self
+        updateItem.isEnabled = (updaterController != nil)
         mainMenu.addItem(updateItem)
 
         let restartItem = NSMenuItem(title: "Restart Daemon", action: #selector(restartDaemon), keyEquivalent: "r")
@@ -1024,12 +1034,32 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
+    private var isSparkleConfigured: Bool {
+        guard let feedURL = Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") as? String,
+              let edKey = Bundle.main.object(forInfoDictionaryKey: "SUPublicEDKey") as? String else {
+            NSLog("PortAuthority: Sparkle update feed not configured — updater disabled")
+            return false
+        }
+        let trimmedFeed = feedURL.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedFeed.isEmpty, trimmedFeed.hasPrefix("https://") else {
+            NSLog("PortAuthority: Sparkle SUFeedURL invalid — updater disabled")
+            return false
+        }
+        let trimmedKey = edKey.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmedKey.count == 44,
+              trimmedKey.hasSuffix("="),
+              !trimmedKey.uppercased().contains("REPLACE_WITH"),
+              Data(base64Encoded: trimmedKey)?.count == 32 else {
+            NSLog("PortAuthority: Sparkle SUPublicEDKey missing or placeholder — updater disabled")
+            return false
+        }
+        return true
+    }
+
     @objc private func checkForUpdates() {
-        showAlert(
-            title: "Port Authority \(daemon.bundleVersion.isEmpty ? Self.fallbackVersion : daemon.bundleVersion)",
-            message: "Sparkle auto-update feed is configured via SUFeedURL/SUPublicEDKey in Info.plist for signed releases.",
-            style: .informational
-        )
+        guard let updaterController = updaterController else { return }
+        NSApp.activate(ignoringOtherApps: true)
+        updaterController.checkForUpdates(nil)
     }
 
     @objc private func restartDaemon() {

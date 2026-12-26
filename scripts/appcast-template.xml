@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>Port Authority Updates</title>
+    <link>https://ericbintner.github.io/PortAuthority/appcast.xml</link>
+    <description>Updates for Port Authority</description>
+    <language>en</language>
+
+    <!-- TEMPLATE: Copy this <item> block for each release, newest first. -->
+    <item>
+      <title>Version X.Y.Z</title>
+      <description><![CDATA[
+        <h2>Port Authority X.Y.Z</h2>
+        <ul>
+          <li>Describe notable changes here</li>
+        </ul>
+      ]]></description>
+      <pubDate>REPLACE_WITH_RFC2822_DATE</pubDate>
+      <sparkle:version>REPLACE_WITH_BUILD_NUMBER</sparkle:version>
+      <sparkle:shortVersionString>X.Y.Z</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+      <enclosure
+        url="https://github.com/EricBintner/PortAuthority/releases/download/vX.Y.Z/PortAuthority-vX.Y.Z-universal.dmg"
+        length="REPLACE_WITH_FILE_SIZE_BYTES"
+        type="application/octet-stream"
+        sparkle:edSignature="REPLACE_WITH_EDDSA_SIGNATURE"
+      />
+    </item>
+
+  </channel>
+</rss>

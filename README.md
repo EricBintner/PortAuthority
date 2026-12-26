@@ -30,9 +30,11 @@ When multiple AI coding agents (Claude Code, Cursor, Antigravity, Codex) work co
 
 ## Quick Start
 
-### 1. Build & Install (macOS)
+### 1. Install (macOS)
 
-Install the app bundle to `/Applications` rather than running hooks from a mounted DMG or removable drive:
+**Signed DMG (recommended):** download `PortAuthority-v0.2.0-universal.dmg` from [GitHub Releases](https://github.com/EricBintner/PortAuthority/releases) (universal `arm64` + `x86_64`, Developer ID signed & Apple notarized, with automatic updates via Sparkle 2 under **Check for Updates…**), drag **Port Authority.app** into `/Applications`, and launch it.
+
+**Build from source:** install the app bundle to `/Applications` rather than running hooks from a mounted DMG or removable drive:
 
 ```bash
 make mac-app
@@ -182,6 +184,7 @@ make test          # go test -race ./...
 make build         # bin/port-authority (+ bin/pa symlink)
 make mac-app       # dist/Port Authority.app (pure native NSMenu, zero WebKit)
 make mac-universal # universal arm64 + x86_64 macOS bundle
+make mac-release   # signed, notarized universal DMG + Sparkle EdDSA signature
 make windows       # experimental Windows binary (dist/pa.exe)
 ```
 

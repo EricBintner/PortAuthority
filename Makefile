@@ -1,4 +1,4 @@
-.PHONY: build vet test mac-app mac-universal windows clean
+.PHONY: build vet test mac-app mac-universal mac-release windows clean
 
 HOST_ARCH := $(shell uname -m)
 ifeq ($(HOST_ARCH),arm64)
@@ -25,6 +25,10 @@ mac-app:
 mac-universal:
 	chmod +x scripts/build-macos.sh scripts/release-macos.sh
 	./scripts/build-macos.sh --universal
+
+mac-release:
+	chmod +x scripts/build-macos.sh scripts/release-macos.sh
+	./scripts/release-macos.sh
 
 windows:
 	mkdir -p dist

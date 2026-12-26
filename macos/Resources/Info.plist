@@ -20,25 +20,27 @@
   <string>0.2.0</string>
   <key>CFBundleVersion</key>
   <string>2</string>
+  <key>CFBundleIconFile</key>
+  <string>AppIcon</string>
   <key>LSMinimumSystemVersion</key>
   <string>13.0</string>
   <key>LSUIElement</key>
   <true/>
   <key>NSHighResolutionCapable</key>
   <true/>
+  <key>NSHumanReadableCopyright</key>
+  <string>Copyright (c) 2026 Eric Bintner. All rights reserved.</string>
   <key>NSAppTransportSecurity</key>
   <dict>
     <key>NSAllowsLocalNetworking</key>
     <true/>
   </dict>
-  <!-- Sparkle 2 auto-update configuration (populate for signed GitHub Releases) -->
-  <!--
+  <!-- Sparkle 2 auto-update configuration -->
   <key>SUFeedURL</key>
-  <string>https://github.com/EricBintner/PortAuthority/releases/latest/download/appcast.xml</string>
+  <string>https://ericbintner.github.io/PortAuthority/appcast.xml</string>
   <key>SUPublicEDKey</key>
-  <string>REPLACE_WITH_EDDSA_PUBLIC_KEY</string>
+  <string>SiMfU+5TNl47TWuyIcSiH2bIxGIukFt0UEz9XMl5NiE=</string>
   <key>SUEnableAutomaticChecks</key>
   <true/>
-  -->
 </dict>
 </plist>

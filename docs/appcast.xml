@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>Port Authority Updates</title>
+    <link>https://ericbintner.github.io/PortAuthority/appcast.xml</link>
+    <description>Updates for Port Authority</description>
+    <language>en</language>
+
+    <!-- Newest release first. Populate via ./scripts/release-macos.sh output. -->
+    <item>
+      <title>Version 0.2.0</title>
+      <description><![CDATA[
+        <h2>Port Authority 0.2.0</h2>
+        <ul>
+          <li><b>Signed universal macOS installer</b> (arm64 + x86_64) with Sparkle 2 automatic updates.</li>
+          <li><b>Pure native Swift NSMenu menu-bar app</b> with zero WebKit linkage and custom live-slot rows.</li>
+          <li><b>UDS-first daemon transport</b> binding zero TCP ports at rest, plus opt-in token-authenticated web dashboard.</li>
+          <li><b>Compact 2-tool MCP server</b> (<code>claim_ports</code> and <code>stop_ports</code>) and observe-without-lease discovery grouping.</li>
+          <li><b>Semantic shell kill guard</b>, framework port injection in <code>port-authority run</code>, and manifest-backed Claude Code installer.</li>
+        </ul>
+      ]]></description>
+      <pubDate>Sat, 26 Dec 2026 13:00:31 -0500</pubDate>
+      <sparkle:version>202612261259</sparkle:version>
+      <sparkle:shortVersionString>0.2.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+      <enclosure
+        url="https://github.com/EricBintner/PortAuthority/releases/download/v0.2.0/PortAuthority-v0.2.0-universal.dmg"
+        length="12837832"
+        type="application/octet-stream"
+        sparkle:edSignature="t4MKcy6FQLrGJNFyg/C9b0HrsFJ1vn3CHDb3vfRcOfwL7MUKSAKLied8g1AoDL4Gx+9QXn7EfVWKYGVat1OTBQ=="
+      />
+    </item>
+
+  </channel>
+</rss>

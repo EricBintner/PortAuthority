@@ -63,13 +63,22 @@ jobs:
       - name: Build macOS app bundle
         run: ./scripts/build-macos.sh
 
-      - name: Verify bundle binary and zero WebKit linkage
+      - name: Verify bundle binary, Sparkle embedding, codesign, and zero WebKit linkage
         run: |
-          APP_BIN="dist/Port Authority.app/Contents/MacOS/PortAuthorityApp"
+          APP_DIR="dist/Port Authority.app"
+          APP_BIN="$APP_DIR/Contents/MacOS/PortAuthorityApp"
+          SPARKLE_FW="$APP_DIR/Contents/Frameworks/Sparkle.framework"
           test -x "$APP_BIN"
+          test -d "$SPARKLE_FW"
+          if ! otool -L "$APP_BIN" | grep -q "@executable_path/../Frameworks/Sparkle.framework/"; then
+            echo "ERROR: PortAuthorityApp does not reference embedded Sparkle.framework:" >&2
+            otool -L "$APP_BIN" >&2
+            exit 1
+          fi
           if otool -L "$APP_BIN" | grep -q WebKit; then
             echo "ERROR: PortAuthorityApp unexpectedly links against WebKit:" >&2
             otool -L "$APP_BIN" >&2
             exit 1
           fi
-          echo "Verified $APP_BIN exists with zero WebKit linkage."
+          codesign --verify --deep --strict "$APP_DIR"
+          echo "Verified $APP_DIR (Sparkle embedded, signature valid, zero WebKit linkage)."
