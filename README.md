@@ -11,13 +11,9 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0038A8?style=flat-square" alt="License: MIT"></a>
 </p>
 
+<img align="right" src="assets/menu-preview.png" alt="Port Authority macOS menu bar showing live project ports, worktree blocks, and drifted port indicators" width="350">
+
 Port Authority gives every project and git worktree its own persistent localhost port block so parallel AI coding agents stop colliding on default ports or killing each other's dev servers. It ships as a pure native Swift macOS menu-bar utility (zero `WebKit`) bundling a standalone Go binary (`port-authority`, with optional `pa` shorthand), communicating over a private `0600` Unix domain socket with zero TCP ports open at rest.
-
-<p align="center">
-  <img src="assets/menu-preview.png" alt="Port Authority macOS menu bar showing live project ports, worktree blocks, and drifted port indicators" width="380">
-</p>
-
----
 
 ## Why Port Authority
 
@@ -27,6 +23,8 @@ When multiple AI coding agents (Claude Code, Cursor, Antigravity, Codex) work co
 - **No silent port drift:** Prevents frameworks like Vite and Next.js from quietly incrementing `5173 → 5174` and breaking fetch URLs, CORS allowlists, OAuth callbacks, and E2E tests.
 - **No sibling `kill -9` accidents:** Blocks destructive commands like `lsof -ti:3000 | xargs kill -9`, `pkill node`, or `npx kill-port` targeting another project's running process.
 - **Persistent offline reservations:** Passive port monitors only see live sockets; Port Authority remembers each project's and worktree's block even when servers are stopped.
+
+<br clear="right" />
 
 ---
 
