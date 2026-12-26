@@ -1,6 +1,6 @@
 # macOS Code Signing, Notarization & Sparkle Auto-Update Guide
 
-Port Authority distributes a signed, notarized universal (`arm64` + `x86_64`) `.dmg` installer with [Sparkle 2](https://sparkle-project.org/) auto-updates, following the same release pipeline used by PowerMateReborn.
+Port Authority distributes a signed, notarized universal (`arm64` + `x86_64`) `.dmg` installer with [Sparkle 2](https://sparkle-project.org/) auto-updates.
 
 ## One-Time Setup
 
@@ -23,7 +23,7 @@ Example:
 Create an app-specific password at https://account.apple.com (**Sign-In and Security → App-Specific Passwords**), then store it in Keychain:
 
 ```bash
-xcrun notarytool store-credentials "PowerMate-Notarization2" \
+xcrun notarytool store-credentials "port-authority-notary" \
   --apple-id "your@email.com" \
   --team-id "FU96NT58N5"
 ```
@@ -31,7 +31,7 @@ xcrun notarytool store-credentials "PowerMate-Notarization2" \
 Verify readiness without running a build:
 
 ```bash
-xcrun notarytool history --keychain-profile "PowerMate-Notarization2"
+xcrun notarytool history --keychain-profile "port-authority-notary"
 ```
 
 If Apple returns `403. A required agreement is missing or has expired`, sign in at https://developer.apple.com/account as the account holder and accept the updated agreement before rebuilding.
@@ -68,7 +68,7 @@ https://ericbintner.github.io/PortAuthority/appcast.xml
 ```bash
 make mac-release
 # or with explicit overrides:
-VERSION=0.2.0 NOTARY_PROFILE=PowerMate-Notarization2 ./scripts/release-macos.sh
+VERSION=0.2.0 NOTARY_PROFILE=port-authority-notary ./scripts/release-macos.sh
 ```
 
 To test packaging locally without notarizing (never publish unnotarized builds):

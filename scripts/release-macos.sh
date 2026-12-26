@@ -9,7 +9,7 @@ set -euo pipefail
 #
 # Environment overrides:
 #   DEVELOPER_ID_APP  Developer ID Application signing identity
-#   NOTARY_PROFILE    xcrun notarytool keychain profile (default: PowerMate-Notarization2)
+#   NOTARY_PROFILE    xcrun notarytool keychain profile (default: port-authority-notary)
 #   VERSION           Release version string (default: CFBundleShortVersionString in Info.plist)
 #   BUILD_NUMBER      Numeric Sparkle/CFBundleVersion (default: YYYYMMDDHHMM)
 #   NOTARIZE          Set to 0 to skip notarization (local testing only, never publish)
@@ -24,7 +24,7 @@ INFO_PLIST_SRC="$ROOT_DIR/macos/Resources/Info.plist"
 ENTITLEMENTS="$ROOT_DIR/macos/Resources/PortAuthorityApp.entitlements"
 
 DEVELOPER_ID_APP="${DEVELOPER_ID_APP:-Developer ID Application: Eric Bintner (FU96NT58N5)}"
-NOTARY_PROFILE="${NOTARY_PROFILE:-PowerMate-Notarization2}"
+NOTARY_PROFILE="${NOTARY_PROFILE:-port-authority-notary}"
 VERSION="${VERSION:-$(plutil -extract CFBundleShortVersionString raw "$INFO_PLIST_SRC")}"
 BUILD_NUMBER="${BUILD_NUMBER:-$(date +%Y%m%d%H%M)}"
 NOTARIZE="${NOTARIZE:-1}"
