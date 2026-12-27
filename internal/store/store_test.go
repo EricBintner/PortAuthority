@@ -493,3 +493,29 @@ func TestStoreLeaseOriginTouchBoundAndObservedProjects(t *testing.T) {
 		t.Fatalf("expected beta second, got %+v", list[1])
 	}
 }
+
+// A database written by a newer release may use columns or meanings this
+// binary does not know; opening it read-write risks corrupting it.
+func TestOpenRefusesDatabaseNewerThanBinary(t *testing.T) {
+	dbPath := filepath.Join(t.TempDir(), "registry.db")
+	s, err := Open(dbPath)
+	if err != nil {
+		t.Fatalf("Open: %v", err)
+	}
+	newer := currentSchemaVersion + 1
+	if _, err := s.db.Exec(fmt.Sprintf(`PRAGMA user_version = %d`, newer)); err != nil {
+		t.Fatalf("set user_version: %v", err)
+	}
+	if err := s.Close(); err != nil {
+		t.Fatalf("Close: %v", err)
+	}
+
+	s2, err := Open(dbPath)
+	if err == nil {
+		_ = s2.Close()
+		t.Fatalf("expected Open to refuse schema v%d (binary supports v%d)", newer, currentSchemaVersion)
+	}
+	if !errors.Is(err, ErrSchemaTooNew) {
+		t.Fatalf("expected ErrSchemaTooNew, got %v", err)
+	}
+}

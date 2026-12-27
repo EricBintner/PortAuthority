@@ -914,8 +914,11 @@ func (b *Broker) StopProject(ctx context.Context, req model.StopRequest) (model.
 	runPGIDByPort := map[int]int{}
 	managedPGIDs := map[int]bool{}
 	for _, r := range rawRuns {
-		if !isRunVerifiedAlive(r) {
+		switch checkRun(r) {
+		case runGone:
 			_ = b.store.DeleteRun(r.ID)
+			continue
+		case runUnknown:
 			continue
 		}
 		runs = append(runs, r)
@@ -1040,8 +1043,11 @@ func (b *Broker) StopProject(ctx context.Context, req model.StopRequest) (model.
 		if signaledPIDs[r.PID] || (r.PGID > 1 && signaledPGIDs[r.PGID]) {
 			continue
 		}
-		if !isRunVerifiedAlive(r) {
-			_ = b.store.DeleteRun(r.ID)
+		// Re-check immediately before signalling: the listener loop above took time.
+		if state := checkRun(r); state != runVerified {
+			if state == runGone {
+				_ = b.store.DeleteRun(r.ID)
+			}
 			continue
 		}
 		if err := sendProcessSignal(r.PID, r.PGID, sig, r.PGID > 1); err == nil {
@@ -1258,8 +1264,9 @@ func (b *Broker) UnregisterRun(runID string) error {
 	return b.store.DeleteRun(runID)
 }
 
-// PurgeStaleRuns deletes managed_runs rows whose PID no longer exists or whose
-// OS start time does not match ProcStartedAt, without sending any signals.
+// PurgeStaleRuns deletes managed_runs rows that provably no longer describe a
+// live `run` child, without sending any signals. Rows whose process could not
+// be looked up are kept.
 func (b *Broker) PurgeStaleRuns() int {
 	runs, err := b.store.ListRuns("")
 	if err != nil {
@@ -1267,7 +1274,7 @@ func (b *Broker) PurgeStaleRuns() int {
 	}
 	purged := 0
 	for _, r := range runs {
-		if !isRunVerifiedAlive(r) {
+		if checkRun(r) == runGone {
 			if err := b.store.DeleteRun(r.ID); err == nil {
 				purged++
 			}
@@ -1276,18 +1283,36 @@ func (b *Broker) PurgeStaleRuns() int {
 	return purged
 }
 
-func isRunVerifiedAlive(r model.ManagedRun) bool {
-	if r.PID <= 0 {
-		return false
+type runLiveness int
+
+const (
+	// runGone: the process exited, its PID now belongs to another process, or
+	// no start time was recorded so identity can never be proven. Forget the row.
+	runGone runLiveness = iota
+	// runVerified: PID and start time both match. Safe to signal.
+	runVerified
+	// runUnknown: the OS lookup failed. Neither signal nor forget.
+	runUnknown
+)
+
+// procStartTime is the OS start-time lookup; tests replace it to simulate lookup failures.
+var procStartTime = procstart.StartTime
+
+func checkRun(r model.ManagedRun) runLiveness {
+	if r.PID <= 0 || r.ProcStartedAt == "" {
+		return runGone
 	}
-	got, err := procstart.StartTime(r.PID)
+	got, err := procStartTime(r.PID)
 	if err != nil {
-		return false
+		if errors.Is(err, procstart.ErrNotFound) {
+			return runGone
+		}
+		return runUnknown
 	}
-	if r.ProcStartedAt != "" && got != r.ProcStartedAt {
-		return false
+	if got != r.ProcStartedAt {
+		return runGone
 	}
-	return true
+	return runVerified
 }
 
 func (b *Broker) UpdateConfig(patch model.ConfigPatch) (model.AuthorityConfig, error) {
@@ -1606,8 +1631,17 @@ func normalizeServices(services []string) []string {
 }
 
 func assignSlots(rangeStart, rangeSize int, existing []model.PortSlot, services []string) []model.PortSlot {
-	slots := make([]model.PortSlot, len(existing))
-	copy(slots, existing)
+	// Slots that an older release placed on a now-denied port are moved inside
+	// the block; a slot the user pinned stays where they put it.
+	slots := make([]model.PortSlot, 0, len(existing))
+	var rehome []model.PortSlot
+	for _, sl := range existing {
+		if !sl.Pinned && IsDeniedPort(sl.Port) {
+			rehome = append(rehome, sl)
+			continue
+		}
+		slots = append(slots, sl)
+	}
 
 	byName := map[string]bool{}
 	usedOffsets := map[int]bool{}
@@ -1625,6 +1659,16 @@ func assignSlots(rangeStart, rangeSize int, existing []model.PortSlot, services 
 			}
 		}
 		return -1
+	}
+
+	for _, sl := range rehome {
+		byName[strings.ToLower(sl.Name)] = true
+		if off := nextFreeOffset(); off >= 0 {
+			usedOffsets[off] = true
+			sl.Offset = off
+			sl.Port = rangeStart + off
+		}
+		slots = append(slots, sl)
 	}
 
 	for _, name := range services {

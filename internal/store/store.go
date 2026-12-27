@@ -41,6 +41,9 @@ func DefaultDataDir() (string, error) {
 	return filepath.Join(home, ".local", "share", "port-authority"), nil
 }
 
+// ErrSchemaTooNew reports a database written by a newer release than this binary.
+var ErrSchemaTooNew = errors.New("database schema is newer than this binary supports")
+
 // Open opens (and migrates/seeds) the SQLite lease registry at dbPath.
 func Open(dbPath string) (*Store, error) {
 	dir := filepath.Dir(dbPath)
@@ -84,6 +87,17 @@ func (s *Store) init() error {
 		if _, err := s.db.Exec(p); err != nil {
 			return fmt.Errorf("pragma %s: %w", p, err)
 		}
+	}
+
+	// Check before creating or altering anything: a newer release may have
+	// renamed or dropped tables this binary would otherwise recreate.
+	var userVersion int
+	if err := s.db.QueryRow(`PRAGMA user_version`).Scan(&userVersion); err != nil {
+		return fmt.Errorf("read user_version: %w", err)
+	}
+	if userVersion > currentSchemaVersion {
+		return fmt.Errorf("%w: %s is schema v%d, this binary supports up to v%d; update Port Authority, or move the file aside to start fresh",
+			ErrSchemaTooNew, s.path, userVersion, currentSchemaVersion)
 	}
 
 	schema := `

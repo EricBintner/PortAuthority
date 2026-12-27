@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- `stop` no longer signals a process behind a `managed_runs` row that has no recorded start time (rows carried over from a v0.1 database); such rows are purged without signalling.
+- A failed process lookup (for example `ps` timing out under load) no longer deletes a live `run` registration; the row is kept and nothing is signalled until identity can be verified.
+- Windows now verifies run identity with the real process creation time instead of a PID-derived placeholder.
+- Slots that v0.1 placed on a now-denied port (such as browser-blocked `4190`) move to a free port inside the same block on the next claim; pinned slots are left alone.
+- The store refuses to open a database whose schema is newer than the binary, before creating or altering any table.
+
 ## [0.2.0] - 2026-12-25
 
 ### Added

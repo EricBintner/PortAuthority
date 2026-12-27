@@ -1,7 +1,9 @@
 package procstart
 
 import (
+	"errors"
 	"os"
+	"os/exec"
 	"testing"
 )
 
@@ -28,5 +30,16 @@ func TestStartTimeInvalidPID(t *testing.T) {
 		if got, err := StartTime(pid); err == nil {
 			t.Fatalf("StartTime(%d) expected error, got %q", pid, got)
 		}
+	}
+}
+
+func TestStartTimeReportsExitedProcessAsNotFound(t *testing.T) {
+	cmd := exec.Command(os.Args[0], "-test.run=^$")
+	if err := cmd.Run(); err != nil {
+		t.Fatalf("run helper process: %v", err)
+	}
+	pid := cmd.Process.Pid
+	if _, err := StartTime(pid); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("StartTime(%d) for an exited process: want ErrNotFound, got %v", pid, err)
 	}
 }
