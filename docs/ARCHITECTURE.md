@@ -98,7 +98,7 @@ flowchart TD
 ## Layer 2: Authority Store, Identity & Allocator
 
 ### Persistent SQLite Schema v2 (`internal/store/store.go`)
-Single SQLite file (`<dataDir>/registry.db`) via pure-Go `modernc.org/sqlite` with WAL mode, `busy_timeout=5000`, `foreign_keys=ON`, and `PRAGMA user_version = 2` idempotent migrations:
+Single SQLite file (`<dataDir>/registry.db`) via pure-Go `modernc.org/sqlite` with WAL mode, `busy_timeout=5000`, `foreign_keys=ON`, and `PRAGMA user_version = 2` idempotent migrations. A database whose `user_version` is higher than the binary supports is refused (`store.ErrSchemaTooNew`) before any table is created or altered:
 
 | Table | Purpose / v2 Columns |
 | --- | --- |
@@ -111,9 +111,16 @@ Single SQLite file (`<dataDir>/registry.db`) via pure-Go `modernc.org/sqlite` wi
 | `config` | Serialized `AuthorityConfig` JSON. |
 
 ### Process Start-Time Verification (`internal/procstart/`)
-- Unix (`!windows`): `StartTime(pid)` queries `ps -o lstart= -p <pid>` and returns a trimmed deterministic string (error if PID invalid/gone).
-- Windows: verifies existence via `os.FindProcess` and returns `"pid-<n>"`.
-- Stored on `managed_runs.proc_started_at` and verified before signalling so recycled PIDs are never killed.
+- Unix (`!windows`): `StartTime(pid)` queries `ps -o lstart= -p <pid>` and returns a trimmed deterministic string.
+- Windows: opens the process and returns its creation time from `GetProcessTimes` (100ns ticks as a decimal string); a process that has exited counts as not found. Compile-checked only — not yet run on Windows.
+- `StartTime` returns `procstart.ErrNotFound` when no live process has that PID, and a different error when the lookup itself failed (for example `ps` timing out under load).
+- Stored on `managed_runs.proc_started_at` and verified before signalling so recycled PIDs are never killed. The broker sorts each row into one of three states:
+
+| State | Condition | Action |
+| --- | --- | --- |
+| Verified | PID is live and its start time matches | May be signalled. |
+| Gone | Process not found, start time differs, or the row has no recorded start time (rows migrated from v0.1) | Row is deleted; nothing is signalled. |
+| Unknown | The lookup failed | Row is kept; nothing is signalled. |
 
 ### Bounded Project Identity (`internal/identity/`)
 - Canonicalizes path and locates `.git` directory or file.

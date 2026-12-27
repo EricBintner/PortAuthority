@@ -50,6 +50,24 @@ This roadmap keeps scope disciplined: each phase produces a usable tool on its o
 
 ---
 
+## Next Steps (after `v0.2.0`)
+
+Open work as of December 27, 2026, most urgent first. Items 1–2 close out the fixes already on `main` under **Unreleased** in `CHANGELOG.md` (commit `582bd07`); the rest are gaps and decisions found while verifying `v0.2.0`.
+
+| # | Next step | Why | Done when |
+| --- | --- | --- | --- |
+| 1 | **Release `0.2.1`** with the Unreleased fixes. Bump `Version` in `internal/broker/broker.go` and `CFBundleShortVersionString` in `macos/Resources/Info.plist` together (`scripts/release-macos.sh` fails if they differ), rename the changelog heading, and add the appcast item. | A v0.1 database upgraded to `0.2.0` can still have `stop` signal an unrelated process that inherited a recorded PID; the fix is on `main` but not in a release. | Signed, notarized `0.2.1` is published and an installed `0.2.0` updates to it through Sparkle. |
+| 2 | **Run the Windows process-identity code on Windows.** `go test ./internal/procstart` at minimum. | `procstart_windows.go` now reads the real creation time, but it has only been cross-compiled and vetted; CI builds the Windows binary without running tests. | The `procstart` tests pass on a Windows machine, and `stop` is seen to leave a recycled PID alone there. |
+| 3 | **Extend `run` port injection** in `internal/runner/framework.go` to servers that ignore `PORT`: Angular (`ng serve`), webpack-dev-server, and Django `runserver`. | These start on their default port; `watchBoundPort` warns about the drift but the server is not moved. | Each has a case in `framework_test.go` and binds its assigned slot. |
+| 4 | **Resolve workspace-filtered scripts** (`pnpm --filter <pkg> dev`, `pnpm -C <dir> dev`, `yarn workspace <pkg> dev`). | Framework detection reads only the `package.json` in the working directory, so a filtered Vite app gets `PORT` alone. Overlaps the Phase 5 monorepo detection item. | Detection reads the target package's script; covered in `framework_test.go`. |
+| 5 | **Decide: ephemeral listeners on leased projects.** A project-wide `stop` on an observed project skips unverified listeners on ports `>= 49152`; on a leased project it signals every listener whose cwd is the project. | The two paths disagree, and the leased path can stop a helper process that is not a dev server. | One rule applies to both, with a test in `internal/broker`. |
+| 6 | **Decide: scope of legacy slot moves.** `assignSlots` moves an unpinned slot off any denied port on the next claim, including tool defaults such as `4200`, not only browser-blocked `4190`. | Moving a working slot is a visible change for someone upgrading from v0.1; restricting it to browser-unsafe ports is a one-line change. | The choice is recorded under Design Decisions. |
+| 7 | **Decide: PID match for `KillPort`.** It signals whatever process holds the port; the caller's expected PID is checked only when supplied. | Between the UI drawing a row and the click, the port can change hands. | Callers always send the PID they displayed, or the endpoint requires it. |
+| 8 | **Keep run rows when a signal fails.** A project-wide `stop` deletes every verified run row for the lease even if `sendProcessSignal` returned an error. | The run is still alive but no longer tracked, so a later `stop` relies on cwd ownership alone. | Rows are deleted only for runs that were signalled; covered by a test. |
+| 9 | **Housekeeping.** Run `gofmt` on `internal/model/types.go` (currently flagged by `gofmt -l`). Update the Phase 5 row above: Sparkle 2 and `docs/appcast.xml` landed in `493d312`, so what remains there is the live update check in item 1. | Keeps the tree and this roadmap accurate. | `gofmt -l .` prints nothing; Phase 5 lists only unstarted work. |
+
+---
+
 ## Design Decisions (Locked In for `v0.2.0`)
 
 | Decision | Choice | Alternatives Considered | Notes |
