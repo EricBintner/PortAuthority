@@ -22,7 +22,7 @@ import (
 )
 
 const (
-	Version           = "0.2.0"
+	Version           = "0.2.1"
 	agentLeaseIdleTTL = 14 * 24 * time.Hour
 )
 

@@ -564,8 +564,8 @@ func TestStopProjectOwnershipScopedAndVerifiedRuns(t *testing.T) {
 }
 
 func TestObservedStopProjectEphemeralPortGuard(t *testing.T) {
-	if Version != "0.2.0" {
-		t.Fatalf("broker.Version = %q, want 0.2.0", Version)
+	if Version != "0.2.1" {
+		t.Fatalf("broker.Version = %q, want 0.2.1", Version)
 	}
 
 	st, err := store.Open(filepath.Join(t.TempDir(), "registry.db"))

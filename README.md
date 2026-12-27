@@ -5,7 +5,7 @@
 </picture>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.2.0-0038A8?style=flat-square" alt="Version 0.2.0"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.2.1-0038A8?style=flat-square" alt="Version 0.2.1"></a>
   <img src="https://img.shields.io/badge/macOS_13%2B_%C2%B7_Go_1.26-111318?style=flat-square" alt="macOS 13+ · Go 1.26">
   <img src="https://img.shields.io/badge/transport-zero_TCP_at_rest-111318?style=flat-square" alt="Zero TCP at rest">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0038A8?style=flat-square" alt="License: MIT"></a>
@@ -32,7 +32,7 @@ When multiple AI coding agents (Claude Code, Cursor, Antigravity, Codex) work co
 
 ### 1. Install (macOS)
 
-**Signed DMG (recommended):** download `PortAuthority-v0.2.0-universal.dmg` from [GitHub Releases](https://github.com/EricBintner/PortAuthority/releases) (universal `arm64` + `x86_64`, Developer ID signed & Apple notarized, with automatic updates via Sparkle 2 under **Check for Updates…**), drag **Port Authority.app** into `/Applications`, and launch it.
+**Signed DMG (recommended):** download `PortAuthority-v0.2.1-universal.dmg` from [GitHub Releases](https://github.com/EricBintner/PortAuthority/releases) (universal `arm64` + `x86_64`, Developer ID signed & Apple notarized, with automatic updates via Sparkle 2 under **Check for Updates…**), drag **Port Authority.app** into `/Applications`, and launch it.
 
 **Build from source:** install the app bundle to `/Applications` rather than running hooks from a mounted DMG or removable drive:
 

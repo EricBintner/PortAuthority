@@ -180,8 +180,8 @@ func DefaultConfig() AuthorityConfig {
 			"IPNExtension", "Antigravity", "Antigravity Helper", "Devin Helper (Plugin)",
 			"language_server", "claude",
 		},
-		PollIntervalMs:     3000,
-		WorktreeTTLHours:   24,
+		PollIntervalMs:   3000,
+		WorktreeTTLHours: 24,
 	}
 }
 
@@ -312,21 +312,21 @@ type ClaimRequest struct {
 }
 
 type ClaimResponse struct {
-	Status               string         `json:"status"` // "granted" or "existing"
-	LeaseID              string         `json:"lease_id"`
-	ProjectName          string         `json:"project_name"`
-	LeaseType            LeaseType      `json:"lease_type"`
-	ParentLeaseID        string         `json:"parent_lease_id,omitempty"`
-	Branch               string         `json:"branch,omitempty"`
-	RepoRoot             string         `json:"repo_root"`
-	WorktreePath         string         `json:"worktree_path"`
-	RangeStart           int            `json:"range_start"`
-	RangeEnd             int            `json:"range_end"`
-	Slots                map[string]int `json:"slots"`
+	Status               string            `json:"status"` // "granted" or "existing"
+	LeaseID              string            `json:"lease_id"`
+	ProjectName          string            `json:"project_name"`
+	LeaseType            LeaseType         `json:"lease_type"`
+	ParentLeaseID        string            `json:"parent_lease_id,omitempty"`
+	Branch               string            `json:"branch,omitempty"`
+	RepoRoot             string            `json:"repo_root"`
+	WorktreePath         string            `json:"worktree_path"`
+	RangeStart           int               `json:"range_start"`
+	RangeEnd             int               `json:"range_end"`
+	Slots                map[string]int    `json:"slots"`
 	URLs                 map[string]string `json:"urls"`
-	ContestedPortsAvoid  []int          `json:"contested_ports_avoid"`
-	ContractFilesWritten []string       `json:"contract_files_written,omitempty"`
-	Terms                string         `json:"terms"`
+	ContestedPortsAvoid  []int             `json:"contested_ports_avoid"`
+	ContractFilesWritten []string          `json:"contract_files_written,omitempty"`
+	Terms                string            `json:"terms"`
 }
 
 type InspectOwner struct {

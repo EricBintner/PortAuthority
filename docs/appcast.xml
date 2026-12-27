@@ -8,6 +8,30 @@
 
     <!-- Newest release first. Populate via ./scripts/release-macos.sh output. -->
     <item>
+      <title>Version 0.2.1</title>
+      <description><![CDATA[
+        <h2>Port Authority 0.2.1</h2>
+        <ul>
+          <li><b>Safer upgrades from v0.1:</b> <code>stop</code> purges legacy <code>managed_runs</code> rows with no recorded start time instead of signalling recycled PIDs.</li>
+          <li><b>Resilient process checks:</b> Failed process lookups (such as <code>ps</code> timing out under load) keep the run row and signal nothing until identity can be verified.</li>
+          <li><b>Windows process identity:</b> Verifies run identity using real process creation time via <code>GetProcessTimes</code> instead of a PID-derived placeholder.</li>
+          <li><b>Denied-port relocation:</b> Moves unpinned legacy slots off now-denied ports (such as browser-blocked <code>4190</code>) to a free port in the same block on the next claim; pinned slots are left alone.</li>
+          <li><b>Forward schema protection:</b> Refuses to open a SQLite database whose schema version is newer than the binary before modifying any tables.</li>
+        </ul>
+      ]]></description>
+      <pubDate>Sun, 27 Dec 2026 09:24:20 -0500</pubDate>
+      <sparkle:version>202612270922</sparkle:version>
+      <sparkle:shortVersionString>0.2.1</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+      <enclosure
+        url="https://github.com/EricBintner/PortAuthority/releases/download/v0.2.1/PortAuthority-v0.2.1-universal.dmg"
+        length="12844246"
+        type="application/octet-stream"
+        sparkle:edSignature="xC1M1xpiWERG/ZhD2orqfwXZ14HabABweN1fVBmRRq+01jGGMPZCNIQF8OKPxNSwaJEyQ9W4W8VapG1dGQg2Ag=="
+      />
+    </item>
+
+    <item>
       <title>Version 0.2.0</title>
       <description><![CDATA[
         <h2>Port Authority 0.2.0</h2>
