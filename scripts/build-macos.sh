@@ -24,8 +24,8 @@ echo "==> Building Go core binary (port-authority)..."
 mkdir -p "$ROOT_DIR/bin" "$DIST_DIR"
 rm -f "$ROOT_DIR/bin/port-authority"
 if [[ "$UNIVERSAL" -eq 1 ]]; then
-  CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -ldflags="-s -w" -o "$DIST_DIR/port-authority-arm64" "$ROOT_DIR/cmd/port-authority"
-  CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build -ldflags="-s -w" -o "$DIST_DIR/port-authority-amd64" "$ROOT_DIR/cmd/port-authority"
+  CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o "$DIST_DIR/port-authority-arm64" "$ROOT_DIR/cmd/port-authority"
+  CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o "$DIST_DIR/port-authority-amd64" "$ROOT_DIR/cmd/port-authority"
   lipo -create -output "$ROOT_DIR/bin/port-authority" "$DIST_DIR/port-authority-arm64" "$DIST_DIR/port-authority-amd64"
   rm -f "$DIST_DIR/port-authority-arm64" "$DIST_DIR/port-authority-amd64"
 else
@@ -35,7 +35,7 @@ else
   else
     GO_ARCH="amd64"
   fi
-  CGO_ENABLED=0 GOOS=darwin GOARCH="$GO_ARCH" go build -ldflags="-s -w" -o "$ROOT_DIR/bin/port-authority" "$ROOT_DIR/cmd/port-authority"
+  CGO_ENABLED=0 GOOS=darwin GOARCH="$GO_ARCH" go build -trimpath -ldflags="-s -w" -o "$ROOT_DIR/bin/port-authority" "$ROOT_DIR/cmd/port-authority"
 fi
 ln -sf port-authority "$ROOT_DIR/bin/pa"
 

@@ -48,7 +48,22 @@ Expose `port-authority` on your `PATH` via the menu-bar item **"Install 'port-au
 ln -sf "/Applications/Port Authority.app/Contents/MacOS/port-authority" ~/.local/bin/port-authority
 ```
 
-For a **CLI-only** install (without the menu-bar app):
+For a **CLI-only** install (without the menu-bar app), download the archive for your platform from [GitHub Releases](https://github.com/EricBintner/PortAuthority/releases), check it against `port-authority-vX.Y.Z-checksums.txt`, and unpack the binary onto your `PATH`:
+
+| Platform | Archive | Notes |
+| --- | --- | --- |
+| macOS (Apple silicon and Intel) | `port-authority-vX.Y.Z-darwin-universal.tar.gz` | Developer ID signed and Apple notarized. |
+| Linux x86-64 | `port-authority-vX.Y.Z-linux-amd64.tar.gz` | Experimental. |
+| Linux arm64 | `port-authority-vX.Y.Z-linux-arm64.tar.gz` | Experimental. |
+
+```bash
+shasum -a 256 -c port-authority-vX.Y.Z-checksums.txt --ignore-missing
+tar -xzf port-authority-vX.Y.Z-darwin-universal.tar.gz -C ~/.local/bin port-authority
+```
+
+Linux builds are tested in CI but have not been run end to end. Listener discovery there needs `lsof` and does not yet read each process's working directory, so live servers are not grouped by project and `stop` only reaches servers started with `port-authority run`.
+
+Or build from source:
 
 ```bash
 make build
@@ -185,6 +200,7 @@ make build         # bin/port-authority (+ bin/pa symlink)
 make mac-app       # dist/Port Authority.app (pure native NSMenu, zero WebKit)
 make mac-universal # universal arm64 + x86_64 macOS bundle
 make mac-release   # signed, notarized universal DMG + Sparkle EdDSA signature
+make cli-release   # standalone CLI archives (signed macOS universal, Linux amd64/arm64) + checksums
 make windows       # experimental Windows binary (dist/pa.exe)
 ```
 

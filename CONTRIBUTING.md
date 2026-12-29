@@ -15,6 +15,7 @@ make test       # Run Go test suite with race detector (go test -race ./...)
 make build      # Build CLI binary to bin/port-authority (with bin/pa symlink)
 make mac-app    # Build native macOS bundle to dist/Port Authority.app
 make verify-mac # Run vet, race tests, macOS app build, Sparkle/codesign, and zero-WebKit checks locally
+make cli-release # Build standalone CLI release archives to dist/ (signs and notarizes the macOS one)
 make windows    # Cross-compile Windows binary to dist/pa.exe
 make clean      # Remove build outputs (bin/, dist/, macos/.build/)
 ```

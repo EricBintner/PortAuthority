@@ -77,6 +77,30 @@ To test packaging locally without notarizing (never publish unnotarized builds):
 NOTARIZE=0 ./scripts/release-macos.sh
 ```
 
+## Building Standalone CLI Archives
+
+For people who want the CLI, daemon, MCP server and guard without the menu-bar app:
+
+```bash
+make cli-release
+# or with explicit overrides:
+VERSION=0.2.1 NOTARY_PROFILE=port-authority-notary ./scripts/release-cli.sh
+```
+
+This writes to `dist/`:
+
+| File | Contents |
+| --- | --- |
+| `port-authority-vX.Y.Z-darwin-universal.tar.gz` | Universal macOS binary, Developer ID signed with the hardened runtime and notarized. |
+| `port-authority-vX.Y.Z-linux-amd64.tar.gz`, `…-linux-arm64.tar.gz` | Static Linux binaries (experimental). |
+| `port-authority-vX.Y.Z-checksums.txt` | SHA-256 of the archives, in `shasum -c` format. |
+
+Notes:
+
+- A bare executable cannot be stapled, so there is no `stapler` step; Gatekeeper looks the ticket up online the first time the binary runs.
+- The script refuses to continue if `port-authority version` does not match `VERSION`.
+- `NOTARIZE=0` skips notarization and `SIGN=0` also skips signing. Both are for local testing only: the archives keep their release names, so delete them from `dist/` afterwards rather than uploading them.
+
 ## Publishing a Release
 
 1. Copy the ready-to-paste `<item>` snippet printed at the end of `./scripts/release-macos.sh` into `docs/appcast.xml` (newest release first) and replace `RELEASE_NOTES_HERE`.
@@ -104,7 +128,13 @@ gh release create v0.2.0 "dist/PortAuthority-v0.2.0-universal.dmg" \
   --notes-file CHANGELOG.md
 ```
 
-5. Commit and push the updated `docs/appcast.xml` so GitHub Pages serves the new update.
+5. Attach the standalone CLI archives and their checksums (the exact command is printed at the end of `./scripts/release-cli.sh`):
+
+```bash
+gh release upload v0.2.1 dist/port-authority-v0.2.1-*.tar.gz dist/port-authority-v0.2.1-checksums.txt
+```
+
+6. Commit and push the updated `docs/appcast.xml` so GitHub Pages serves the new update.
 
 ## Release Checklist (Lessons Learned)
 

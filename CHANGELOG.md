@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **Standalone CLI archives:** `make cli-release` (`scripts/release-cli.sh`) builds `port-authority` archives for macOS (universal, Developer ID signed and notarized) and Linux (`amd64`, `arm64`, experimental) with a SHA-256 checksums file, for installs without the menu-bar app.
+
+### Changed
+
+- Release builds of the Go binary now use `-trimpath`, so published binaries no longer embed the build machine's source and module cache paths.
+
 ## [0.2.1] - 2026-12-27
 
 ### Fixed
